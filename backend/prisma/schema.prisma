@@ -1,0 +1,101 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Project {
+  id             String         @id @default(cuid())
+  name           String
+  description    String
+  platform       String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  specifications Specification?
+  tables         DbTable[]
+  relations      DbRelation[]
+  pages          Page[]
+  flows          BackendFlow[]
+  plugins        Plugin[]
+  versions       Version[]
+}
+
+model Specification {
+  id            String   @id @default(cuid())
+  projectId     String   @unique
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requirements  String[]
+  userRoles     String[]
+  authProviders String[]
+}
+
+model DbTable {
+  id        String    @id @default(cuid())
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  fields    DbField[]
+}
+
+model DbField {
+  id         String  @id @default(cuid())
+  tableId    String
+  table      DbTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  name       String
+  type       String
+  isId       Boolean @default(false)
+  isUnique   Boolean @default(false)
+  isNullable Boolean @default(true)
+  defaultVal String?
+}
+
+model DbRelation {
+  id          String  @id @default(cuid())
+  projectId   String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fromTable   String
+  fromField   String
+  toTable     String
+  toField     String
+  cardinality String
+}
+
+model Page {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  path      String
+  layout    String
+}
+
+model BackendFlow {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  nodes     String
+  edges     String
+}
+
+model Plugin {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  enabled   Boolean @default(false)
+  keys      String
+}
+
+model Version {
+  id            String   @id @default(cuid())
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  timestamp     DateTime @default(now())
+  commitMessage String
+  author        String
+  brainSnapshot String
+}
